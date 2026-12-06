@@ -1,0 +1,6 @@
+{
+  "name": "La Hora · Pluscuamperfecto (B1)",
+  "description": "Интерактивный одностраничный тренажёр по испанскому языку уровня B1: время по циферблату, сложные предлоги, аудирование и Pluscuamperfecto.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
