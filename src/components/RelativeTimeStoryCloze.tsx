@@ -1,0 +1,458 @@
+import { useMemo, useState } from 'react';
+import { Check, CheckCircle2, Eye, RotateCcw, Volume2, X, XCircle } from 'lucide-react';
+import { playFeedbackTone, speakSpanish, type Region } from '../utils/audio';
+
+interface RelativeTimeStoryClozeProps {
+  region: Region;
+}
+
+interface StorySegment {
+  type: 'text' | 'blank';
+  content?: string;
+  id?: string;
+  num?: number;
+  correct?: string;
+  tip?: string;
+}
+
+interface StoryParagraph {
+  id: string;
+  segments: StorySegment[];
+}
+
+function getStoryData(region: Region): {
+  title: string;
+  subtitle: string;
+  paragraphs: StoryParagraph[];
+  bankOrder: string[];
+} {
+  const isLatam = region === 'latam';
+
+  const paragraphs: StoryParagraph[] = [
+    {
+      id: 'p1',
+      segments: [
+        {
+          type: 'text',
+          content:
+            'Hoy tengo una presentación muy importante en la oficina y voy con el tiempo justo. Me levanté a las 7:45 y a las 8:00 ya estaba lista: me duché, desayuné y me vestí ',
+        },
+        {
+          type: 'blank',
+          id: 'r1',
+          num: 1,
+          correct: 'en quince minutos',
+          tip: 'С 7:45 до 8:00 действие заняло 15 минут («за 15 минут») — это главное значение «en + время».',
+        },
+        {
+          type: 'text',
+          content: isLatam
+            ? '. Ahora son las 8:00 y el taxi pasa por mí a las 8:15, es decir, '
+            : '. Ahora son las 8:00 y el taxi pasa a recogerme a las 8:15, es decir, ',
+        },
+        {
+          type: 'blank',
+          id: 'r2',
+          num: 2,
+          correct: 'dentro de un cuarto de hora',
+          tip: 'От сейчас (8:00) до 8:15 — «через четверть часа»: «dentro de un cuarto de hora» (с артиклем «un»!).',
+        },
+        {
+          type: 'text',
+          content:
+            '. Por suerte, el trayecto hasta el centro es corto: a esta hora el conductor cruza toda la ciudad ',
+        },
+        {
+          type: 'blank',
+          id: 'r3',
+          num: 3,
+          correct: 'en media hora',
+          tip: 'С 8:15 до 8:45 дорога занимает полчаса («за полчаса») → «en media hora» (без артикля перед «media hora»).',
+        },
+        {
+          type: 'text',
+          content: ' (de 8:15 a 8:45).',
+        },
+      ],
+    },
+    {
+      id: 'p2',
+      segments: [
+        {
+          type: 'text',
+          content:
+            'La presentación empieza a las 9:15, pero quiero entrar en la sala a las 8:45, ',
+        },
+        {
+          type: 'blank',
+          id: 'r4',
+          num: 4,
+          correct: 'media hora antes',
+          tip: '8:45 вместо 9:15 — «на полчаса раньше»: отрезок времени стоит впереди, «antes» в конце без «de».',
+        },
+        {
+          type: 'text',
+          content:
+            ', para probar el proyector con calma. Mi compañera Lucía me acaba de escribir: sale de su casa a las 8:30, ',
+        },
+        {
+          type: 'blank',
+          id: 'r5',
+          num: 5,
+          correct: 'dentro de media hora',
+          tip: 'Сейчас 8:00, она выйдет в 8:30 — «через полчаса» от настоящего момента → «dentro de media hora».',
+        },
+        {
+          type: 'text',
+          content: isLatam
+            ? ', y trae las carpetas. Miré por la ventana y el cielo está muy gris; seguro que '
+            : ', y trae las carpetas. He mirado por la ventana y el cielo está muy gris; seguro que ',
+        },
+        {
+          type: 'blank',
+          id: 'r6',
+          num: 6,
+          correct: 'dentro de poco',
+          tip: '«Скоро / вот-вот пойдёт дождь» → «dentro de poco».',
+        },
+        {
+          type: 'text',
+          content: isLatam
+            ? ' va a empezar a llover, así que tomo el paraguas.'
+            : ' va a empezar a llover, así que cojo el paraguas.',
+        },
+      ],
+    },
+    {
+      id: 'p3',
+      segments: [
+        {
+          type: 'text',
+          content:
+            'No quiero repetir el desastre del lunes: la reunión empezó a las 9:00 y yo aparecí a las 9:15, ',
+        },
+        {
+          type: 'blank',
+          id: 'r7',
+          num: 7,
+          correct: 'quince minutos después',
+          tip: '9:15 вместо 9:00 — «на 15 минут позже»: отрезок времени впереди + «después» без «de».',
+        },
+        {
+          type: 'text',
+          content: isLatam
+            ? ', ¡qué pena! Bueno, dejo de mirar el reloj; te llamo '
+            : ', ¡qué vergüenza! Bueno, dejo de mirar el reloj; te llamo ',
+        },
+        {
+          type: 'blank',
+          id: 'r8',
+          num: 8,
+          correct: 'dentro de un rato',
+          tip: '«Через некоторое время / чуть попозже» → «dentro de un rato».',
+        },
+        {
+          type: 'text',
+          content: ', cuando ya esté sentada en el taxi.',
+        },
+      ],
+    },
+  ];
+
+  const bankOrder = [
+    'dentro de media hora',
+    'media hora antes',
+    'en quince minutos',
+    'dentro de poco',
+    'quince minutos después',
+    'dentro de un cuarto de hora',
+    'dentro de un rato',
+    'en media hora',
+  ];
+
+  return {
+    title: 'Расставь фразы в текст · Una mañana contrarreloj',
+    subtitle:
+      'Нажми на пропуск (или перетащи фразу из банка) и подбери выражение по часам и смыслу — подсветка появится сразу',
+    paragraphs,
+    bankOrder,
+  };
+}
+
+export function RelativeTimeStoryCloze({ region }: RelativeTimeStoryClozeProps) {
+  const { title, subtitle, paragraphs, bankOrder } = useMemo(() => getStoryData(region), [region]);
+
+  const blanks = useMemo(
+    () =>
+      paragraphs.flatMap((p) =>
+        p.segments.filter((s): s is Required<Pick<StorySegment, 'id' | 'num' | 'correct' | 'tip'>> & { type: 'blank' } => s.type === 'blank')
+      ),
+    [paragraphs]
+  );
+
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [activeBlankId, setActiveBlankId] = useState<string | null>('r1');
+  const [draggedPhrase, setDraggedPhrase] = useState<string | null>(null);
+  const [dragOverId, setDragOverId] = useState<string | null>(null);
+
+  const correctCount = blanks.filter((b) => answers[b.id] === b.correct).length;
+  const answeredCount = blanks.filter((b) => answers[b.id] !== undefined).length;
+  const wrongBlanks = blanks.filter((b) => answers[b.id] !== undefined && answers[b.id] !== b.correct);
+
+  const usedCorrectPhrases = new Set(
+    blanks.filter((b) => answers[b.id] === b.correct).map((b) => b.correct)
+  );
+  const usedAnywherePhrases = new Set(Object.values(answers));
+
+  const fullStoryText = useMemo(
+    () =>
+      paragraphs
+        .map((p) =>
+          p.segments.map((s) => (s.type === 'text' ? s.content : s.correct)).join('')
+        )
+        .join(' '),
+    [paragraphs]
+  );
+
+  const findNextTargetBlank = (currentAnswers: Record<string, string>, afterId?: string): string | null => {
+    const startIdx = afterId ? blanks.findIndex((b) => b.id === afterId) + 1 : 0;
+    for (let offset = 0; offset < blanks.length; offset += 1) {
+      const b = blanks[(startIdx + offset) % blanks.length];
+      if (currentAnswers[b.id] !== b.correct) return b.id;
+    }
+    return null;
+  };
+
+  const placePhrase = (blankId: string, phrase: string) => {
+    const target = blanks.find((b) => b.id === blankId);
+    if (!target) return;
+
+    setAnswers((prev) => {
+      const next = { ...prev };
+      // If this phrase was sitting in another wrong blank, free it up so it moves cleanly
+      for (const [k, v] of Object.entries(next)) {
+        if (k !== blankId && v === phrase) {
+          delete next[k];
+        }
+      }
+      next[blankId] = phrase;
+      const isOk = phrase === target.correct;
+      playFeedbackTone(isOk ? 'correct' : 'wrong');
+      if (isOk) {
+        setActiveBlankId(findNextTargetBlank(next, blankId));
+      } else {
+        setActiveBlankId(blankId);
+      }
+      return next;
+    });
+  };
+
+  const handleBankClick = (phrase: string) => {
+    const targetId =
+      activeBlankId && answers[activeBlankId] !== blanks.find((b) => b.id === activeBlankId)?.correct
+        ? activeBlankId
+        : findNextTargetBlank(answers);
+    if (!targetId) return;
+    placePhrase(targetId, phrase);
+  };
+
+  const handleBlankClick = (blankId: string) => {
+    const existing = answers[blankId];
+    const target = blanks.find((b) => b.id === blankId);
+    if (existing && target && existing !== target.correct) {
+      // Clear a wrong answer on click so the user can pick again
+      setAnswers((prev) => {
+        const next = { ...prev };
+        delete next[blankId];
+        return next;
+      });
+      setActiveBlankId(blankId);
+      return;
+    }
+    setActiveBlankId(blankId);
+  };
+
+  const revealAll = () => {
+    const solved: Record<string, string> = {};
+    blanks.forEach((b) => {
+      solved[b.id] = b.correct;
+    });
+    setAnswers(solved);
+    setActiveBlankId(null);
+    playFeedbackTone('correct');
+  };
+
+  const resetAll = () => {
+    setAnswers({});
+    setActiveBlankId('r1');
+  };
+
+  return (
+    <div className="rounded-2xl border border-[#EADBF0] bg-white p-6 md:p-8">
+      <div className="mb-5 flex flex-wrap items-baseline justify-between gap-3">
+        <div>
+          <h3 className="font-display text-2xl font-bold text-[#241138]">
+            <span className="mr-2 font-mono-num text-[#DB2777]">2.</span>{title}
+          </h3>
+          <p className="mt-1 text-xs font-medium text-[#7D6499]">{subtitle}</p>
+        </div>
+
+        <div className="flex items-center gap-3">
+          {answeredCount > 0 && (
+            <span className="font-mono-num text-sm font-bold tabular-nums text-[#DB2777]">
+              {correctCount} / {blanks.length}
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={() => speakSpanish(fullStoryText, { rate: 0.9, region })}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#F5EEFC] px-3.5 py-2 text-xs font-semibold text-[#6D28D9] hover:bg-[#EADBF8]"
+          >
+            <Volume2 className="h-4 w-4" />
+            Послушать текст
+          </button>
+        </div>
+      </div>
+
+      {/* Phrase Bank */}
+      <div className="mb-6 rounded-2xl border border-[#EFE3F4] bg-[#FDF9FC] p-4">
+        <p className="mb-2.5 text-xs font-bold text-[#7D6499]">
+          Фразы для вставки ({blanks.length - usedCorrectPhrases.size} осталось):
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {bankOrder.map((phrase) => {
+            const isLockedCorrect = usedCorrectPhrases.has(phrase);
+            const isPlacedSomewhere = usedAnywherePhrases.has(phrase);
+
+            return (
+              <button
+                key={phrase}
+                type="button"
+                disabled={isLockedCorrect}
+                draggable={!isLockedCorrect}
+                onDragStart={(e) => {
+                  setDraggedPhrase(phrase);
+                  e.dataTransfer.setData('text/plain', phrase);
+                  e.dataTransfer.effectAllowed = 'move';
+                }}
+                onDragEnd={() => {
+                  setDraggedPhrase(null);
+                  setDragOverId(null);
+                }}
+                onClick={() => handleBankClick(phrase)}
+                className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold transition-all sm:text-sm ${
+                  isLockedCorrect
+                    ? 'cursor-default border-emerald-200 bg-emerald-50/70 text-emerald-700/60 line-through'
+                    : isPlacedSomewhere
+                      ? 'cursor-pointer border-rose-300 bg-rose-50 text-rose-800 hover:border-rose-500'
+                      : 'cursor-grab border-[#DFC7EE] bg-white text-[#241138] shadow-2xs hover:-translate-y-0.5 hover:border-[#6D28D9] hover:bg-[#F5EEFF] active:cursor-grabbing'
+                }`}
+              >
+                {isLockedCorrect && <Check className="h-3.5 w-3.5 shrink-0" />}
+                {phrase}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Multi-paragraph B1 Story */}
+      <div className="space-y-4 text-base leading-9 text-[#241138] md:text-[17px]">
+        {paragraphs.map((para) => (
+          <p key={para.id}>
+            {para.segments.map((seg, idx) => {
+              if (seg.type === 'text') {
+                return <span key={idx}>{seg.content}</span>;
+              }
+              const id = seg.id!;
+              const num = seg.num!;
+              const picked = answers[id];
+              const isAnswered = picked !== undefined;
+              const isRight = isAnswered && picked === seg.correct;
+              const isWrong = isAnswered && picked !== seg.correct;
+              const isActive = activeBlankId === id;
+              const isOver = dragOverId === id;
+
+              let cls =
+                'border-dashed border-[#C084FC] bg-[#FAF5FF] text-[#6D28D9] hover:border-[#DB2777]';
+              if (isRight) {
+                cls = 'border-emerald-600 bg-emerald-50 text-emerald-900';
+              } else if (isWrong) {
+                cls = 'border-rose-500 bg-rose-50 text-rose-900';
+              } else if (isActive || isOver) {
+                cls = 'border-[#DB2777] bg-[#FDF2F8] text-[#BE185D] ring-2 ring-[#DB2777]/35';
+              }
+
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => handleBlankClick(id)}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setDragOverId(id);
+                  }}
+                  onDragLeave={() => setDragOverId(null)}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    const phrase = e.dataTransfer.getData('text/plain') || draggedPhrase;
+                    setDragOverId(null);
+                    setDraggedPhrase(null);
+                    if (phrase) placePhrase(id, phrase);
+                  }}
+                  title={isWrong ? 'Нажми, чтобы очистить пропуск и выбрать снова' : `Пропуск ${num}`}
+                  className={`mx-1 inline-flex cursor-pointer items-center gap-1 rounded-lg border px-2.5 py-0.5 align-baseline text-sm font-bold transition-all focus-visible:outline-2 focus-visible:outline-[#DB2777] ${cls}`}
+                >
+                  <span className="font-mono-num text-[11px] opacity-65">{num}.</span>
+                  <span>{picked ?? '________'}</span>
+                  {isRight && <Check className="h-3.5 w-3.5 shrink-0 text-emerald-700" />}
+                  {isWrong && <X className="h-3.5 w-3.5 shrink-0 text-rose-600" />}
+                </button>
+              );
+            })}
+          </p>
+        ))}
+      </div>
+
+      {/* Instant feedback for wrong placements */}
+      {wrongBlanks.length > 0 && (
+        <div className="mt-5 space-y-2 rounded-xl border border-rose-200 bg-rose-50/75 p-4">
+          {wrongBlanks.map((b) => (
+            <p key={b.id} className="flex items-start gap-2 text-xs text-rose-900">
+              <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+              <span>
+                <strong>Пропуск {b.num}:</strong> {b.tip} (Нажми на красный пропуск, чтобы заменить фразу.)
+              </span>
+            </p>
+          ))}
+        </div>
+      )}
+
+      {correctCount === blanks.length && (
+        <p className="mt-5 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">
+          <CheckCircle2 className="h-4 w-4 shrink-0" />
+          Блестяще! Все 8 фраз встали на свои места — теперь ты точно не перепутаешь «en», «dentro de» и «antes / después».
+        </p>
+      )}
+
+      <div className="mt-5 flex flex-wrap items-center gap-4 border-t border-[#F0E4F5] pt-4 text-xs font-semibold">
+        <button
+          type="button"
+          onClick={revealAll}
+          className="inline-flex cursor-pointer items-center gap-1.5 text-[#6D28D9] hover:text-[#4C1D95]"
+        >
+          <Eye className="h-3.5 w-3.5" />
+          Ответы
+        </button>
+        <button
+          type="button"
+          onClick={resetAll}
+          className="inline-flex cursor-pointer items-center gap-1.5 text-[#7D6499] hover:text-[#241138]"
+        >
+          <RotateCcw className="h-3.5 w-3.5" />
+          Сбросить
+        </button>
+      </div>
+    </div>
+  );
+}

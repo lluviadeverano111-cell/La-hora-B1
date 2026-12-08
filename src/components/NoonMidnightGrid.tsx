@@ -21,7 +21,7 @@ export function NoonMidnightGrid({ region }: NoonMidnightGridProps) {
     <div className="rounded-2xl border border-[#EADBF0] bg-white p-6 md:p-8">
       <div className="mb-6 flex flex-wrap items-baseline justify-between gap-2">
         <h3 className="font-display text-2xl font-bold text-[#241138]">
-          Al mediodía · A medianoche
+          <span className="mr-2 font-mono-num text-[#DB2777]">4.</span>Al mediodía · A medianoche
         </h3>
         <span className="text-xs font-semibold text-[#886EA3]">
           Опиши каждую картинку по-испански

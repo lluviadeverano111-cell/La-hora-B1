@@ -224,7 +224,9 @@ export function ClockTheoryExplorer({ region, content }: ClockProps) {
   return (
     <div id="reloj" className="rounded-2xl border border-[#EADBF0] bg-white p-6 md:p-8">
       <div className="mb-6 flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="font-display text-2xl font-bold text-[#241138]">Разбор на циферблате</h3>
+        <h3 className="font-display text-2xl font-bold text-[#241138]">
+          <span className="mr-2 font-mono-num text-[#DB2777]">1.</span>Разбор на циферблате
+        </h3>
         <span className="text-xs font-semibold text-[#886EA3]">Крути стрелки</span>
       </div>
 
@@ -397,7 +399,9 @@ export function ClockSayTimeExercise({ region, content }: ClockProps) {
   return (
     <div className="rounded-2xl border border-[#EADBF0] bg-white p-6 md:p-8">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h3 className="font-display text-2xl font-bold text-[#241138]">Который час?</h3>
+        <h3 className="font-display text-2xl font-bold text-[#241138]">
+          <span className="mr-2 font-mono-num text-[#DB2777]">2.</span>Который час?
+        </h3>
         <div className="flex items-center gap-2">
           <span className="font-mono-num text-xs font-bold text-[#6D28D9]">
             {solvedIds.length}/{items.length}

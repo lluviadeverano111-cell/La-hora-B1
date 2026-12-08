@@ -7,9 +7,10 @@ interface MicroDrillCardProps {
   region: Region;
   title: string;
   drills: InlineDrill[];
+  exerciseNumber?: number;
 }
 
-export function MicroDrillCard({ region, title, drills }: MicroDrillCardProps) {
+export function MicroDrillCard({ region, title, drills, exerciseNumber }: MicroDrillCardProps) {
   const [answers, setAnswers] = useState<Record<string, string>>({});
 
   const answeredCount = drills.filter((d) => answers[d.id] !== undefined).length;
@@ -36,7 +37,12 @@ export function MicroDrillCard({ region, title, drills }: MicroDrillCardProps) {
   return (
     <div className="rounded-2xl border border-[#EADBF0] bg-white p-6 md:p-8">
       <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="font-display text-2xl font-bold text-[#241138]">{title}</h3>
+        <h3 className="font-display text-2xl font-bold text-[#241138]">
+          {exerciseNumber !== undefined && (
+            <span className="mr-2 font-mono-num text-[#DB2777]">{exerciseNumber}.</span>
+          )}
+          {title}
+        </h3>
         {answeredCount > 0 && (
           <span className="font-mono-num text-sm font-bold text-[#6D28D9]">
             {correctCount} / {drills.length}

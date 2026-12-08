@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ChevronLeft, ChevronRight, RotateCw, Volume2 } from 'lucide-react';
 import type { SituationCardItem } from '../data/lessonData';
 import { playFeedbackTone, speakSpanish, type Region } from '../utils/audio';
@@ -6,9 +6,18 @@ import { playFeedbackTone, speakSpanish, type Region } from '../utils/audio';
 interface SituationFlipDeckProps {
   region: Region;
   items: SituationCardItem[];
+  exerciseNumber?: number;
+  subtitle?: string;
+  headerExtra?: ReactNode;
 }
 
-export function SituationFlipDeck({ region, items }: SituationFlipDeckProps) {
+export function SituationFlipDeck({
+  region,
+  items,
+  exerciseNumber,
+  subtitle,
+  headerExtra,
+}: SituationFlipDeckProps) {
   const [idx, setIdx] = useState(0);
   const [flipped, setFlipped] = useState(false);
 
@@ -28,12 +37,22 @@ export function SituationFlipDeck({ region, items }: SituationFlipDeckProps) {
 
   return (
     <div className="rounded-2xl border border-[#EADBF0] bg-white p-6 md:p-8">
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h3 className="font-display text-2xl font-bold text-[#241138]">Скажи по-испански</h3>
+      <div className="mb-5 flex flex-wrap items-baseline justify-between gap-3">
+        <div>
+          <h3 className="font-display text-2xl font-bold text-[#241138]">
+            {exerciseNumber !== undefined && (
+              <span className="mr-2 font-mono-num text-[#DB2777]">{exerciseNumber}.</span>
+            )}
+            Скажи по-испански
+          </h3>
+          {subtitle && <p className="mt-1 text-xs font-medium text-[#7D6499]">{subtitle}</p>}
+        </div>
         <span className="font-mono-num text-xs font-bold text-[#6D28D9]">
           {idx + 1} / {items.length}
         </span>
       </div>
+
+      {headerExtra && <div className="mb-5">{headerExtra}</div>}
 
       {/* 3D flippable situation card */}
       <div className="flip-scene">

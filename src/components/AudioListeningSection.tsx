@@ -133,7 +133,7 @@ export function AudioListeningSection({ region, content }: AudioListeningSection
     <section id="audio" className="mx-auto max-w-5xl px-5 py-16 md:px-8">
       <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <h2 className="font-display text-3xl font-bold tracking-tight text-[#241138] md:text-4xl">
-          05. Что вы услышали?
+          09. Что вы услышали?
         </h2>
 
         <div className="flex flex-wrap gap-1.5">

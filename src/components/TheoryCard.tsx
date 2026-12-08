@@ -30,6 +30,10 @@ const BACKDROP_MAP: Record<TheoryGroup['id'], { src: string; alt: string }> = {
     src: IMAGES.dinner,
     alt: 'Готовый испанский ужин на столе к восьми вечера',
   },
+  hace: {
+    src: IMAGES.theoryHourglass,
+    alt: 'Песочные часы и календарь для выражений с hace и hacía',
+  },
 };
 
 const PLAQUE_STYLES = [

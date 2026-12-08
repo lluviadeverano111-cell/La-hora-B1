@@ -21,6 +21,12 @@ import { OpeningHoursGrid } from './components/OpeningHoursGrid';
 import { TranslationFlipDeck } from './components/TranslationFlipDeck';
 import { DailyRoutineBoard } from './components/DailyRoutineBoard';
 import { NoonMidnightGrid } from './components/NoonMidnightGrid';
+import { AntesDespuesDayGrid } from './components/AntesDespuesDayGrid';
+import { TimeEtiquetteGames } from './components/TimeEtiquetteGames';
+import { RelativeArticlesDrill } from './components/RelativeArticlesDrill';
+import { RelativeTimeStoryCloze } from './components/RelativeTimeStoryCloze';
+import { AntesDespuesFocusSection } from './components/AntesDespuesFocusSection';
+import { TimeIdiomsSection, TimeVerbsSection } from './components/TimeVerbsIdiomsSection';
 import {
   MatchPairsActivity,
   SentenceBuilderActivity,
@@ -50,6 +56,7 @@ export default function App() {
   const prepTheory = content.theoryGroups.find((g) => g.id === 'prepositions')!;
   const relTheory = content.theoryGroups.find((g) => g.id === 'relative')!;
   const pluscTheory = content.theoryGroups.find((g) => g.id === 'pluscuamperfecto')!;
+  const haceTheory = content.theoryGroups.find((g) => g.id === 'hace')!;
 
   useEffect(() => {
     document.title =
@@ -167,11 +174,14 @@ export default function App() {
           <div className="space-y-6">
             <TheoryCard region={region} group={prepTheory} />
             <DailyRoutineBoard region={region} />
-            <SituationFlipDeck region={region} items={content.prepositionSituations} />
+            <SituationFlipDeck region={region} items={content.prepositionSituations} exerciseNumber={2} />
             <OpeningHoursGrid region={region} items={content.openingHoursCards} />
             <NoonMidnightGrid region={region} />
+            <AntesDespuesDayGrid region={region} />
+            <TimeEtiquetteGames region={region} />
             <MicroDrillCard
               region={region}
+              exerciseNumber={9}
               title="Выбери предлог"
               drills={content.prepositionDrills}
             />
@@ -179,26 +189,53 @@ export default function App() {
           </div>
         </section>
 
-        {/* 03 · Через · Назад · Спустя: Теория -> 2 упражнения */}
+        {/* 03 · Через · За · Скоро: Теория -> сильный текст + 2 упражнения */}
         <section id="bloque-3" className="mx-auto max-w-5xl px-5 py-16 md:px-8">
           <h2 className="mb-7 font-display text-3xl font-bold tracking-tight text-[#241138] md:text-4xl">
-            03. Через · Назад · Спустя
+            03. Через · За · Скоро
           </h2>
           <div className="space-y-6">
             <TheoryCard region={region} group={relTheory} />
+            <RelativeArticlesDrill region={region} />
+            <RelativeTimeStoryCloze region={region} />
             <MicroDrillCard
               region={region}
-              title="Сейчас или в прошлом?"
+              exerciseNumber={3}
+              title="Через, за или скоро?"
               drills={content.relativeTimeDrills}
             />
             <MatchPairsActivity content={content} />
           </div>
         </section>
 
-        {/* 04 · Pluscuamperfecto и будущее: Теория -> 3 упражнения */}
+        {/* 04 · Сравнение: antes / después vs antes de / después de */}
         <section id="bloque-4" className="mx-auto max-w-5xl px-5 py-16 md:px-8">
           <h2 className="mb-7 font-display text-3xl font-bold tracking-tight text-[#241138] md:text-4xl">
-            04. Pluscuamperfecto и будущее
+            04. Antes / después · Antes de / después de
+          </h2>
+          <AntesDespuesFocusSection region={region} />
+        </section>
+
+        {/* 05 · Глаголы времени: tardar · durar · llevar */}
+        <section id="bloque-5" className="mx-auto max-w-5xl px-5 py-16 md:px-8">
+          <h2 className="mb-7 font-display text-3xl font-bold tracking-tight text-[#241138] md:text-4xl">
+            05. Глаголы времени: tardar · durar · llevar
+          </h2>
+          <TimeVerbsSection region={region} />
+        </section>
+
+        {/* 06 · Идиомы со временем */}
+        <section id="bloque-6" className="mx-auto max-w-5xl px-5 py-16 md:px-8">
+          <h2 className="mb-7 font-display text-3xl font-bold tracking-tight text-[#241138] md:text-4xl">
+            06. Идиомы со временем
+          </h2>
+          <TimeIdiomsSection region={region} />
+        </section>
+
+        {/* 07 · Pluscuamperfecto и будущее: Теория -> 3 упражнения */}
+        <section id="bloque-7" className="mx-auto max-w-5xl px-5 py-16 md:px-8">
+          <h2 className="mb-7 font-display text-3xl font-bold tracking-tight text-[#241138] md:text-4xl">
+            07. Pluscuamperfecto и будущее
           </h2>
           <div className="space-y-6">
             <TheoryCard
@@ -212,19 +249,35 @@ export default function App() {
           </div>
         </section>
 
-        {/* 05 */}
+        {/* 08 · Hace · Hacía · Al cabo de: Теория -> упражнение */}
+        <section id="bloque-8" className="mx-auto max-w-5xl px-5 py-16 md:px-8">
+          <h2 className="mb-7 font-display text-3xl font-bold tracking-tight text-[#241138] md:text-4xl">
+            08. Hace · Hacía · Al cabo de
+          </h2>
+          <div className="space-y-6">
+            <TheoryCard region={region} group={haceTheory} />
+            <MicroDrillCard
+              region={region}
+              exerciseNumber={1}
+              title="Hace, Hacía или Al cabo de?"
+              drills={content.haceDrills}
+            />
+          </div>
+        </section>
+
+        {/* 09 */}
         <AudioListeningSection region={region} content={content} />
 
-        {/* 06 */}
+        {/* 10 */}
         <FinalQuizSection content={content} />
 
-        {/* 07 */}
+        {/* 11 */}
         <FlipCardsSection region={region} content={content} />
 
-        {/* 08 · Домашнее задание */}
+        {/* 12 · Домашнее задание */}
         <section id="tarea" className="mx-auto max-w-5xl px-5 py-16 md:px-8">
           <h2 className="mb-7 font-display text-3xl font-bold tracking-tight text-[#241138] md:text-4xl">
-            08. Домашнее задание
+            12. Домашнее задание
           </h2>
           <ClockSetHandsExercise region={region} content={content} />
         </section>

@@ -93,7 +93,7 @@ export function FinalQuizSection({ content }: FinalQuizSectionProps) {
     <section id="test" className="mx-auto max-w-5xl px-5 py-16 md:px-8">
       <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <h2 className="font-display text-3xl font-bold tracking-tight text-[#241138] md:text-4xl">
-          06. Итоговый тест
+          10. Итоговый тест
         </h2>
         {!finished && (
           <p className="font-mono-num text-sm font-semibold text-[#634B7A]">

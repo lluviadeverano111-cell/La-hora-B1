@@ -41,6 +41,11 @@ const FRONT_PALETTE: Record<
     label: 'text-[#9D174D]',
     cue: 'text-[#833961]',
   },
+  hace: {
+    card: 'border-[#C084FC] bg-[#FAF5FF] text-[#241138]',
+    label: 'text-[#7E22CE]',
+    cue: 'text-[#6B21A8]',
+  },
 };
 
 export function FlipCardsSection({ region, content }: FlipCardsSectionProps) {
@@ -112,7 +117,7 @@ export function FlipCardsSection({ region, content }: FlipCardsSectionProps) {
     <section id="cards" className="mx-auto max-w-5xl px-5 py-16 md:px-8">
       <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <h2 className="font-display text-3xl font-bold tracking-tight text-[#241138] md:text-4xl">
-          07. Переверни и переведи
+          11. Переверни и переведи
         </h2>
 
         <div className="inline-flex gap-1.5 rounded-xl bg-[#F4EAF8] p-1.5">

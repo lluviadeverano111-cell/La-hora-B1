@@ -203,7 +203,9 @@ export function DailyRoutineBoard({ region }: DailyRoutineBoardProps) {
       {/* Header */}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="font-display text-2xl font-bold text-[#241138]">Мой день</h3>
+          <h3 className="font-display text-2xl font-bold text-[#241138]">
+            <span className="mr-2 font-mono-num text-[#DB2777]">1.</span>Мой день
+          </h3>
           <p className="mt-1 text-xs font-medium text-[#7D6499]">
             Расскажи о своём дне по часам и расставь карточки по порядку — перетаскивай или нажимай на карточку и место
           </p>
