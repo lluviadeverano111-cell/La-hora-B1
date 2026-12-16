@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, ChevronLeft, ChevronRight, Clock, Eye, RotateCcw, Volume2, X } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Eye, RotateCcw, Volume2, X } from 'lucide-react';
 import { playFeedbackTone, speakSpanish, type Region } from '../utils/audio';
 
 interface TimeEtiquetteGamesProps {
@@ -10,11 +10,10 @@ interface TimeEtiquetteGamesProps {
 
 interface TimelineGateRound {
   id: string;
-  gateTime: string;
+  gateTimeWords: string;
   gateLabelEs: string; // e.g. 'las ocho'
-  eventTime: string;
+  sceneEs: string;
   eventPercent: number; // 0..100 position along the timeline bar (gate is at 50%)
-  ruEvent: string;
   correctSide: 'antes' | 'despues';
   sentenceEs: string;
   tip: string;
@@ -25,75 +24,79 @@ function getTimelineGateRounds(region: Region): TimelineGateRound[] {
   return [
     {
       id: 'tg1',
-      gateTime: '08:00',
+      gateTimeWords: 'las ocho en punto',
       gateLabelEs: 'las ocho',
-      eventTime: '07:35',
+      sceneEs: isLatam
+        ? 'Salgo de casa cuando faltan veinticinco para las ocho de la mañana para evitar el tráfico.'
+        : 'Salgo de casa a las ocho menos veinticinco de la mañana para evitar el tráfico.',
       eventPercent: 26,
-      ruEvent: 'Salir de casa para evitar el tráfico.',
       correctSide: 'antes',
       sentenceEs: 'Salgo de casa antes de las ocho para evitar el tráfico.',
-      tip: '07:35 — раньше 08:00 → «antes de las ocho».',
+      tip: isLatam
+        ? '«Veinticinco para las ocho» — раньше восьми → «antes de las ocho».'
+        : '«Las ocho menos veinticinco» — раньше восьми → «antes de las ocho».',
     },
     {
       id: 'tg2',
-      gateTime: '20:00',
+      gateTimeWords: 'las ocho en punto',
       gateLabelEs: 'las ocho',
-      eventTime: '20:40',
+      sceneEs: isLatam
+        ? 'Cenamos en casa con toda la familia cuando faltan veinte para las nueve de la noche.'
+        : 'Cenamos en casa con toda la familia a las nueve menos veinte de la noche.',
       eventPercent: 78,
-      ruEvent: 'Cenar en casa con toda la familia.',
       correctSide: 'despues',
       sentenceEs: 'Cenamos en casa después de las ocho.',
-      tip: '20:40 — позже 20:00 → «después de las ocho».',
+      tip: isLatam
+        ? '«Veinte para las nueve» — позже восьми вечера → «después de las ocho».'
+        : '«Las nueve menos veinte» — позже восьми вечера → «después de las ocho».',
     },
     {
       id: 'tg3',
-      gateTime: '08:00',
+      gateTimeWords: 'las ocho en punto',
       gateLabelEs: 'las ocho',
-      eventTime: '08:25',
+      sceneEs: 'Llamo a la oficina a las ocho y veinticinco de la mañana para hablar con el jefe.',
       eventPercent: 72,
-      ruEvent: 'Llamar a la oficina para hablar con el jefe.',
       correctSide: 'despues',
       sentenceEs: 'Llamo a la oficina después de las ocho.',
-      tip: '08:25 — уже после 08:00 → «después de las ocho».',
+      tip: '«Las ocho y veinticinco» — уже после восьми → «después de las ocho».',
     },
     {
       id: 'tg4',
-      gateTime: '20:00',
+      gateTimeWords: 'las ocho en punto',
       gateLabelEs: 'las ocho',
-      eventTime: '19:20',
+      sceneEs: 'Tengo que recoger el paquete en la tienda a las siete y veinte de la tarde.',
       eventPercent: 22,
-      ruEvent: 'Recoger el paquete en la tienda.',
       correctSide: 'antes',
       sentenceEs: 'Tengo que recoger el paquete antes de las ocho.',
-      tip: '19:20 — до закрытия в 20:00 → «antes de las ocho».',
+      tip: '«Las siete y veinte» — до восьми вечера → «antes de las ocho».',
     },
     {
       id: 'tg5',
-      gateTime: '14:00',
+      gateTimeWords: 'las dos en punto',
       gateLabelEs: 'las dos',
-      eventTime: '14:30',
+      sceneEs: isLatam
+        ? 'Almorzamos en el café con unos amigos a las dos y media de la tarde.'
+        : 'Comemos en el café con unos amigos a las dos y media de la tarde.',
       eventPercent: 75,
-      ruEvent: isLatam
-        ? 'Almorzar en el café con unos amigos.'
-        : 'Comer en el café con unos amigos.',
       correctSide: 'despues',
       sentenceEs: isLatam
         ? 'Almorzamos en el café después de las dos.'
         : 'Comemos en el café después de las dos.',
-      tip: '14:30 — после двух → «después de las dos».',
+      tip: '«Las dos y media» — после двух → «después de las dos».',
     },
     {
       id: 'tg6',
-      gateTime: '12:00',
+      gateTimeWords: 'las doce en punto',
       gateLabelEs: 'las doce',
-      eventTime: '11:15',
+      sceneEs: isLatam
+        ? 'Envío el reporte al jefe a las once y cuarto de la mañana.'
+        : 'Envío el informe al jefe a las once y cuarto de la mañana.',
       eventPercent: 24,
-      ruEvent: isLatam ? 'Enviar el reporte al jefe.' : 'Enviar el informe al jefe.',
       correctSide: 'antes',
       sentenceEs: isLatam
         ? 'Envío el reporte antes de las doce.'
         : 'Envío el informe antes de las doce.',
-      tip: '11:15 — до двенадцати → «antes de las doce».',
+      tip: '«Las once y cuarto» — до двенадцати → «antes de las doce».',
     },
   ];
 }
@@ -102,7 +105,6 @@ function getTimelineGateRounds(region: Region): TimelineGateRound[] {
 
 interface StampCard {
   id: string;
-  timeWordsEs: string;
   sceneEs: string;
   correct: 'a tiempo' | 'a deshoras';
   sentenceEs: string;
@@ -114,21 +116,17 @@ function getStampCards(region: Region): StampCard[] {
   return [
     {
       id: 'st1',
-      timeWordsEs: 'Son las dos y cuarto de la madrugada.',
       sceneEs:
-        'Un compañero de trabajo te llama por un tema urgente cuando ya llevas horas durmiendo.',
+        'Un compañero de trabajo te llama por un tema urgente a las dos y cuarto de la madrugada cuando llevas horas durmiendo.',
       correct: 'a deshoras',
       sentenceEs: 'Mi compañero siempre llama a deshoras.',
       tip: 'Llamar de madrugada, fuera de un horario normal → «a deshoras».',
     },
     {
       id: 'st2',
-      timeWordsEs: isLatam
-        ? 'Faltan cinco para las siete de la tarde.'
-        : 'Son las siete menos cinco de la tarde.',
       sceneEs: isLatam
-        ? 'El bus sale a las siete en punto y tú ya estás en la terminal con tu boleto.'
-        : 'El tren sale a las siete en punto y tú ya estás en el andén con tu billete.',
+        ? 'El bus sale a las siete en punto de la tarde y estás en la terminal con tu boleto cuando faltan cinco para las siete.'
+        : 'El tren sale a las siete en punto de la tarde y estás en el andén con tu billete a las siete menos cinco.',
       correct: 'a tiempo',
       sentenceEs: isLatam
         ? 'Llegamos justo a tiempo para el bus.'
@@ -137,48 +135,38 @@ function getStampCards(region: Region): StampCard[] {
     },
     {
       id: 'st3',
-      timeWordsEs: isLatam
-        ? 'Faltan veinte para las cinco de la tarde.'
-        : 'Son las cinco menos veinte de la tarde.',
       sceneEs: isLatam
-        ? 'Con tantas reuniones te olvidaste de almorzar y tomas la sopa ahora.'
-        : 'Con tantas reuniones te olvidaste de comer y te tomas la sopa ahora.',
+        ? 'Un conocido aparece en tu casa sin avisar cuando faltan quince para las tres de la madrugada para devolverte un libro.'
+        : 'Un conocido se presenta en tu casa sin avisar a las tres menos cuarto de la madrugada para devolverte un libro.',
       correct: 'a deshoras',
       sentenceEs: isLatam
-        ? 'Hoy estoy almorzando a deshoras.'
-        : 'Hoy estoy comiendo a deshoras.',
-      tip: isLatam
-        ? 'Almorzar muy tarde, fuera del horario habitual → «a deshoras».'
-        : 'Comer muy tarde, fuera del horario habitual → «a deshoras».',
+        ? 'Ese conocido siempre aparece a deshoras.'
+        : 'Ese conocido siempre se presenta a deshoras.',
+      tip: 'Llegar a casa de madrugada y sin avisar → «a deshoras».',
     },
     {
       id: 'st4',
-      timeWordsEs: isLatam
-        ? 'Faltan cinco para las diez de la mañana.'
-        : 'Son las diez menos cinco de la mañana.',
-      sceneEs: 'El examen empieza a las diez en punto y ya estás en el aula.',
+      sceneEs: isLatam
+        ? 'El examen empieza a las diez en punto de la mañana y estás en el aula cuando faltan cinco para las diez.'
+        : 'El examen empieza a las diez en punto de la mañana y estás en el aula a las diez menos cinco.',
       correct: 'a tiempo',
       sentenceEs: 'Llegué a tiempo al examen.',
       tip: 'Llegar sin retraso, antes de empezar → «a tiempo».',
     },
     {
       id: 'st5',
-      timeWordsEs: isLatam
-        ? 'Faltan diez para la medianoche.'
-        : 'Son las doce menos diez de la noche.',
-      sceneEs: 'El vecino de arriba enciende la aspiradora en plena noche.',
+      sceneEs: isLatam
+        ? 'El vecino de arriba enciende la aspiradora cuando faltan diez para la medianoche y todo el edificio duerme.'
+        : 'El vecino de arriba enciende la aspiradora a las doce menos diez de la noche cuando todo el edificio duerme.',
       correct: 'a deshoras',
       sentenceEs: 'El vecino limpia la casa a deshoras.',
       tip: 'Hacer ruido casi a medianoche, en un momento inoportuno → «a deshoras».',
     },
     {
       id: 'st6',
-      timeWordsEs: isLatam
-        ? 'Faltan cinco para las ocho de la noche.'
-        : 'Son las ocho menos cinco de la tarde.',
       sceneEs: isLatam
-        ? 'La obra de teatro empieza a las ocho y acaban de sentarse en sus asientos.'
-        : 'La obra de teatro empieza a las ocho y acabáis de sentaros en vuestras butacas.',
+        ? 'La obra de teatro empieza a las ocho de la noche y acaban de sentarse en sus asientos cuando faltan cinco para las ocho.'
+        : 'La obra de teatro empieza a las ocho de la tarde y acabáis de sentaros en vuestras butacas a las ocho menos cinco.',
       correct: 'a tiempo',
       sentenceEs: 'Entramos al teatro justo a tiempo.',
       tip: 'Entrar justo antes de que empiece la obra → «justo a tiempo».',
@@ -200,10 +188,9 @@ const BLITZ_OPTIONS: BlitzOption[] = [
 interface BlitzEpisode {
   id: string;
   time: string;
-  ruContext: string;
   before: string;
   after: string;
-  correct: BlitzOption;
+  correct: BlitzOption[];
   tip: string;
 }
 
@@ -212,59 +199,73 @@ function getBlitzEpisodes(region: Region): BlitzEpisode[] {
   return [
     {
       id: 'bz1',
-      time: '07:45',
-      ruContext: 'Нужно выехать до 8:00, пока нет пробок.',
-      before: 'Salgo de casa ',
-      after: ' para evitar el tráfico.',
-      correct: 'antes de las ocho',
-      tip: '07:45 — раньше восьми → «antes de las ocho».',
+      time: '07:40',
+      before: isLatam
+        ? 'Para evitar los embotellamientos de la hora pico, prefiero ponerme en camino '
+        : 'Para esquivar los atascos de la hora punta, prefiero ponerme en camino ',
+      after: ' y desayunar cerca del trabajo.',
+      correct: ['antes de las ocho'],
+      tip: '07:40 — раньше восьми утра → подходит только «antes de las ocho».',
     },
     {
       id: 'bz2',
-      time: '08:55',
-      ruContext: 'Рабочий день начинается в 9:00, ты успела!',
-      before: isLatam ? 'Hoy por fin llegué ' : 'Hoy por fin he llegado ',
-      after: ' a la oficina.',
-      correct: 'a tiempo',
-      tip: 'Пришла вовремя, без опоздания → «a tiempo».',
+      time: '07:50',
+      before: isLatam
+        ? 'A pesar de la demora en el transporte, hoy por fin llegué '
+        : 'A pesar de la avería en el metro, hoy por fin he llegado ',
+      after: isLatam
+        ? ' a la oficina para revisar el presupuesto.'
+        : ' a la oficina para repasar el presupuesto.',
+      correct: ['antes de las ocho', 'a tiempo'],
+      tip: 'Подходят оба варианта: «antes de las ocho» (07:50 — до восьми) и «a tiempo» (успеть вовремя, несмотря на задержку).',
     },
     {
       id: 'bz3',
-      time: '16:30',
-      ruContext: 'Когда завал на работе, приходится обедать совсем не вовремя.',
+      time: '16:40',
       before: isLatam
-        ? 'Cuando tengo mucho trabajo, siempre almuerzo '
-        : 'Cuando tengo mucho trabajo, siempre como ',
-      after: '.',
-      correct: 'a deshoras',
-      tip: 'Есть в сбитый, неурочный час → «a deshoras».',
+        ? 'Cuando se acumulan las reuniones urgentes, termino almorzando '
+        : 'Cuando se acumulan las reuniones urgentes, acabo comiendo ',
+      after: isLatam
+        ? ', cuando el comedor de la empresa cerró hace rato.'
+        : ', cuando el comedor de la empresa ha cerrado hace rato.',
+      correct: ['a deshoras'],
+      tip: '16:40 — столовая давно закрыта, обед в сбитый неурочный час → «a deshoras».',
     },
     {
       id: 'bz4',
-      time: '20:25',
-      ruContext: 'В спортзал лучше ходить после 20:00 — меньше народу.',
-      before: 'Me gusta entrenar ',
-      after: ' porque hay menos gente.',
-      correct: 'después de las ocho',
-      tip: '20:25 — после восьми вечера → «después de las ocho».',
+      time: '20:30',
+      before: isLatam
+        ? 'Prefiero ir al gimnasio '
+        : 'Prefiero acercarme al gimnasio ',
+      after: isLatam
+        ? ', cuando se desocupan las máquinas y puedo entrenar con calma.'
+        : ', cuando se vacían las máquinas y puedo entrenar con calma.',
+      correct: ['después de las ocho'],
+      tip: '20:30 — после восьми вечера → «después de las ocho».',
     },
     {
       id: 'bz5',
       time: '21:55',
-      ruContext: 'Фильм в 22:00 — вы успели купить билеты прямо перед началом.',
-      before: '¡Qué suerte! Llegamos justo ',
-      after: ' al cine.',
-      correct: 'a tiempo',
-      tip: '«Как раз вовремя» → «justo a tiempo».',
+      before: isLatam
+        ? 'La boletería cerraba a las diez en punto, pero logramos llegar justo '
+        : 'La taquilla cerraba a las diez en punto, pero logramos llegar justo ',
+      after: isLatam
+        ? ' para retirar las entradas del estreno.'
+        : ' para recoger las entradas del estreno.',
+      correct: ['a tiempo'],
+      tip: 'Касса закрывается ровно в 22:00, пришли в 21:55 — «как раз вовремя» → «justo a tiempo».',
     },
     {
       id: 'bz6',
-      time: '23:50',
-      ruContext: 'Подруга присылает голосовые почти в полночь.',
-      before: 'No entiendo por qué siempre me escribe ',
-      after: '.',
-      correct: 'a deshoras',
-      tip: 'Писать/звонить слишком поздно ночью → «a deshoras».',
+      time: '23:45',
+      before: isLatam
+        ? 'Me sorprende que mi jefe siga mandando mensajes laborales '
+        : 'Me desconcierta que mi jefe siga enviando correos laborales ',
+      after: isLatam
+        ? ', cuando todo el equipo intenta desconectar.'
+        : ', cuando toda la plantilla intenta desconectar.',
+      correct: ['a deshoras', 'después de las ocho'],
+      tip: 'Подходят оба варианта: «a deshoras» (в неурочный ночной час) и «después de las ocho» (после восьми вечера, когда команда уже отдыхает).',
     },
   ];
 }
@@ -283,6 +284,7 @@ export function TimeEtiquetteGames({ region }: TimeEtiquetteGamesProps) {
   /* Game 3 state */
   const blitzEpisodes = getBlitzEpisodes(region);
   const [blitzAnswers, setBlitzAnswers] = useState<Record<string, BlitzOption>>({});
+  const [blitzRevealed, setBlitzRevealed] = useState(false);
 
   /* Helpers for Game 1 */
   const currentGate = gateRounds[gateIdx];
@@ -305,20 +307,26 @@ export function TimeEtiquetteGames({ region }: TimeEtiquetteGamesProps) {
   };
 
   /* Helpers for Game 3 */
-  const blitzCorrectCount = blitzEpisodes.filter((ep) => blitzAnswers[ep.id] === ep.correct).length;
+  const blitzCorrectCount = blitzEpisodes.filter((ep) => {
+    const picked = blitzAnswers[ep.id];
+    return picked !== undefined && ep.correct.includes(picked);
+  }).length;
   const blitzAnsweredCount = Object.keys(blitzAnswers).length;
 
   const chooseBlitz = (ep: BlitzEpisode, opt: BlitzOption) => {
+    setBlitzRevealed(false);
     setBlitzAnswers((prev) => ({ ...prev, [ep.id]: opt }));
-    playFeedbackTone(opt === ep.correct ? 'correct' : 'wrong');
+    playFeedbackTone(ep.correct.includes(opt) ? 'correct' : 'wrong');
   };
 
   const revealBlitzAll = () => {
     const all: Record<string, BlitzOption> = {};
     blitzEpisodes.forEach((ep) => {
-      all[ep.id] = ep.correct;
+      const existing = blitzAnswers[ep.id];
+      all[ep.id] = existing && ep.correct.includes(existing) ? existing : ep.correct[0];
     });
     setBlitzAnswers(all);
+    setBlitzRevealed(true);
   };
 
   return (
@@ -328,7 +336,7 @@ export function TimeEtiquetteGames({ region }: TimeEtiquetteGamesProps) {
         <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
           <div>
             <h3 className="font-display text-2xl font-bold text-[#241138]">
-              <span className="mr-2 font-mono-num text-[#DB2777]">6.</span>Игра 1 · По какую сторону от часа?
+              <span className="mr-2 font-mono-num text-[#DB2777]">6.</span>По какую сторону от часа?
             </h3>
             <p className="mt-1 text-xs font-medium text-[#7D6499]">
               Посмотри на время события и нажми на нужную половину шкалы: «antes de» или «después de»
@@ -356,45 +364,26 @@ export function TimeEtiquetteGames({ region }: TimeEtiquetteGamesProps) {
 
         {/* Event ticket */}
         <div className="rounded-2xl border border-[#F0E4F5] bg-[#FDF9FC] p-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#241138] px-3.5 py-2 font-mono-num text-lg font-bold tabular-nums text-[#FDE047]">
-                <Clock className="h-4 w-4 text-[#FDE047]" aria-hidden="true" />
-                {currentGate.eventTime}
-              </span>
-              <p className="text-base font-bold text-[#241138]">{currentGate.ruEvent}</p>
-            </div>
-            <span className="font-mono-num text-xs font-semibold tabular-nums text-[#886EA3]">
-              Раунд {gateIdx + 1} из {gateRounds.length}
-            </span>
-          </div>
+          <p className="font-display text-lg font-bold leading-snug text-[#241138] sm:text-xl">
+            {currentGate.sceneEs}
+          </p>
 
           {/* Interactive split timeline gate */}
-          <div className="relative mt-6 grid grid-cols-2 gap-3">
-            {/* Center clock gate marker */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 left-1/2 z-10 -translate-x-1/2 -translate-y-1/2 rounded-xl border-2 border-[#241138] bg-[#FDE047] px-3 py-1 font-mono-num text-sm font-extrabold tabular-nums text-[#241138] shadow-sm"
-            >
-              {currentGate.gateTime}
-            </div>
-
+          <div className="mt-6 grid items-stretch gap-3 sm:grid-cols-[1fr_auto_1fr]">
             {(
               [
                 {
                   side: 'antes',
                   label: `← antes de ${currentGate.gateLabelEs}`,
-                  sub: `до ${currentGate.gateTime}`,
                   idle: 'border-[#F9A8D4] bg-[#FFF0F7] text-[#9D174D] hover:border-[#DB2777] hover:bg-[#FCE7F3]',
                 },
                 {
                   side: 'despues',
                   label: `después de ${currentGate.gateLabelEs} →`,
-                  sub: `после ${currentGate.gateTime}`,
                   idle: 'border-[#D8B4FE] bg-[#F5EEFF] text-[#5B21B6] hover:border-[#6D28D9] hover:bg-[#EDE9FE]',
                 },
               ] as const
-            ).map((zone) => {
+            ).map((zone, zoneIdx) => {
               const isPicked = gatePicked === zone.side;
               const isRight = zone.side === currentGate.correctSide;
 
@@ -406,28 +395,35 @@ export function TimeEtiquetteGames({ region }: TimeEtiquetteGamesProps) {
               }
 
               return (
-                <button
-                  key={zone.side}
-                  type="button"
-                  onClick={() => chooseGate(zone.side)}
-                  className={`flex min-h-[96px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 px-4 py-4 text-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#241138] ${cls}`}
-                >
-                  <span className="font-display text-base font-bold sm:text-lg">{zone.label}</span>
-                  <span className="mt-1 text-xs font-semibold opacity-80">{zone.sub}</span>
-                  {isPicked && (
-                    <span className="mt-2 inline-flex items-center gap-1 text-xs font-bold">
-                      {isRight ? (
-                        <>
-                          <Check className="h-3.5 w-3.5" /> Верно
-                        </>
-                      ) : (
-                        <>
-                          <X className="h-3.5 w-3.5" /> Другая сторона
-                        </>
-                      )}
-                    </span>
+                <div key={zone.side} className="contents">
+                  {zoneIdx === 1 && (
+                    <div className="flex items-center justify-center">
+                      <span className="rounded-xl border-2 border-[#241138] bg-[#FDE047] px-3 py-1.5 font-display text-sm font-bold text-[#241138] shadow-xs">
+                        {currentGate.gateTimeWords}
+                      </span>
+                    </div>
                   )}
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => chooseGate(zone.side)}
+                    className={`flex min-h-[88px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 px-4 py-4 text-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#241138] ${cls}`}
+                  >
+                    <span className="font-display text-base font-bold sm:text-lg">{zone.label}</span>
+                    {isPicked && (
+                      <span className="mt-2 inline-flex items-center gap-1 text-xs font-bold">
+                        {isRight ? (
+                          <>
+                            <Check className="h-3.5 w-3.5" /> Верно
+                          </>
+                        ) : (
+                          <>
+                            <X className="h-3.5 w-3.5" /> Другая сторона
+                          </>
+                        )}
+                      </span>
+                    )}
+                  </button>
+                </div>
               );
             })}
           </div>
@@ -525,7 +521,7 @@ export function TimeEtiquetteGames({ region }: TimeEtiquetteGamesProps) {
         <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
           <div>
             <h3 className="font-display text-2xl font-bold text-[#241138]">
-              <span className="mr-2 font-mono-num text-[#DB2777]">7.</span>Игра 2 · A tiempo или a deshoras?
+              <span className="mr-2 font-mono-num text-[#DB2777]">7.</span>A tiempo или a deshoras?
             </h3>
             <p className="mt-1 text-xs font-medium text-[#7D6499]">
               Прочитай ситуацию и поставь нужный штамп: a tiempo или a deshoras?
@@ -551,16 +547,16 @@ export function TimeEtiquetteGames({ region }: TimeEtiquetteGamesProps) {
           </div>
         </div>
 
-        {/* Situation card with Spanish time written in words */}
+        {/* Situation card with Spanish time woven directly into the sentence */}
         <div className="rounded-2xl border border-[#E5D1EE] bg-gradient-to-br from-[#241138] to-[#3B1D5C] p-6 text-white">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="font-display text-lg font-bold italic text-[#FDE047] sm:text-xl">
-              {currentStamp.timeWordsEs}
-            </span>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <p className="flex-1 font-display text-xl font-semibold leading-snug text-white sm:text-2xl">
+              {currentStamp.sceneEs}
+            </p>
 
             {stampPicked && (
               <span
-                className={`inline-flex items-center gap-1.5 rounded-xl border-2 px-3 py-1 font-display text-sm font-bold uppercase tracking-wide ${
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border-2 px-3 py-1 font-display text-sm font-bold uppercase tracking-wide ${
                   stampPicked === currentStamp.correct
                     ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200'
                     : 'border-rose-400 bg-rose-500/20 text-rose-200'
@@ -575,10 +571,6 @@ export function TimeEtiquetteGames({ region }: TimeEtiquetteGamesProps) {
               </span>
             )}
           </div>
-
-          <p className="mt-3 font-display text-xl font-semibold leading-snug text-white sm:text-2xl">
-            {currentStamp.sceneEs}
-          </p>
 
           {/* Two tactile game stamps without Russian translations */}
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
@@ -691,10 +683,10 @@ export function TimeEtiquetteGames({ region }: TimeEtiquetteGamesProps) {
         <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
           <div>
             <h3 className="font-display text-2xl font-bold text-[#241138]">
-              <span className="mr-2 font-mono-num text-[#DB2777]">8.</span>Игра 3 · Спаси вторник! Блиц по часам
+              <span className="mr-2 font-mono-num text-[#DB2777]">8.</span>Блиц по часам
             </h3>
             <p className="mt-1 text-xs font-medium text-[#7D6499]">
-              Пройди день с утра до полуночи и вставь в каждую сцену нужное выражение
+              Прочитай каждую сцену и выбери подходящее выражение — в некоторых предложениях верны сразу два варианта
             </p>
           </div>
           {blitzAnsweredCount > 0 && (
@@ -715,8 +707,9 @@ export function TimeEtiquetteGames({ region }: TimeEtiquetteGamesProps) {
         <div className="space-y-4">
           {blitzEpisodes.map((ep) => {
             const picked = blitzAnswers[ep.id];
-            const isCorrect = picked === ep.correct;
-            const fullSentence = `${ep.before}${ep.correct}${ep.after}`;
+            const isCorrect = picked !== undefined && ep.correct.includes(picked);
+            const spokenOption = picked && ep.correct.includes(picked) ? picked : ep.correct[0];
+            const fullSentence = `${ep.before}${spokenOption}${ep.after}`;
 
             return (
               <div
@@ -724,12 +717,9 @@ export function TimeEtiquetteGames({ region }: TimeEtiquetteGamesProps) {
                 className="rounded-2xl border border-[#EFE3F4] bg-[#FDF9FC] p-4 sm:p-5"
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <div className="flex items-baseline gap-2.5">
-                    <span className="font-mono-num text-sm font-bold tabular-nums text-[#DB2777]">
-                      {ep.time}
-                    </span>
-                    <span className="text-xs font-semibold text-[#634B7A]">{ep.ruContext}</span>
-                  </div>
+                  <span className="font-mono-num text-sm font-bold tabular-nums text-[#DB2777]">
+                    {ep.time}
+                  </span>
 
                   {picked && (
                     <button
@@ -755,7 +745,7 @@ export function TimeEtiquetteGames({ region }: TimeEtiquetteGamesProps) {
                           : 'border-rose-500 bg-rose-50 text-rose-800'
                     }`}
                   >
-                    {picked ?? '…'}
+                    {blitzRevealed ? ep.correct.join(' / ') : (picked ?? '…')}
                   </span>
                   {ep.after}
                 </p>
@@ -763,11 +753,12 @@ export function TimeEtiquetteGames({ region }: TimeEtiquetteGamesProps) {
                 <div className="mt-3 flex flex-wrap gap-2">
                   {BLITZ_OPTIONS.map((opt) => {
                     const isOptPicked = picked === opt;
-                    const optIsRight = opt === ep.correct;
+                    const optIsRight = ep.correct.includes(opt);
+                    const isShownRight = (isOptPicked && optIsRight) || (blitzRevealed && optIsRight);
 
                     let cls =
                       'border-[#E2D0EC] bg-white text-[#4A3260] hover:border-[#6D28D9] hover:bg-[#F5EEFF]';
-                    if (isOptPicked && optIsRight) {
+                    if (isShownRight) {
                       cls = 'border-emerald-600 bg-emerald-600 text-white';
                     } else if (isOptPicked && !optIsRight) {
                       cls = 'border-rose-500 bg-rose-500 text-white';
@@ -780,7 +771,7 @@ export function TimeEtiquetteGames({ region }: TimeEtiquetteGamesProps) {
                         onClick={() => chooseBlitz(ep, opt)}
                         className={`inline-flex cursor-pointer items-center gap-1 rounded-xl border px-3 py-1.5 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6D28D9] ${cls}`}
                       >
-                        {isOptPicked && optIsRight && <Check className="h-3.5 w-3.5" />}
+                        {isShownRight && <Check className="h-3.5 w-3.5" />}
                         {isOptPicked && !optIsRight && <X className="h-3.5 w-3.5" />}
                         {opt}
                       </button>
@@ -814,7 +805,10 @@ export function TimeEtiquetteGames({ region }: TimeEtiquetteGamesProps) {
           </button>
           <button
             type="button"
-            onClick={() => setBlitzAnswers({})}
+            onClick={() => {
+              setBlitzAnswers({});
+              setBlitzRevealed(false);
+            }}
             className="inline-flex cursor-pointer items-center gap-1.5 text-[#7D6499] hover:text-[#241138]"
           >
             <RotateCcw className="h-3.5 w-3.5" />

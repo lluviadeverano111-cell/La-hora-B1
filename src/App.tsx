@@ -9,6 +9,7 @@ import { getLessonContent, IMAGES } from './data/lessonData';
 import { stopSpanishSpeech, type Region } from './utils/audio';
 import { IllustratedFrame } from './components/IllustratedFrame';
 import { TheoryCard } from './components/TheoryCard';
+import { CollapsibleExercises } from './components/CollapsibleExercises';
 import { MicroDrillCard } from './components/MicroDrillCard';
 import {
   ClockSayTimeExercise,
@@ -161,50 +162,56 @@ export default function App() {
           <div className="space-y-6">
             <TheoryCard region={region} group={dialTheory} />
             <ClockTheoryExplorer region={region} content={content} />
-            <ClockSayTimeExercise region={region} content={content} />
-            <TranslationFlipDeck region={region} items={content.translationCards} />
+            <CollapsibleExercises count={2}>
+              <ClockSayTimeExercise region={region} content={content} />
+              <TranslationFlipDeck region={region} items={content.translationCards} />
+            </CollapsibleExercises>
           </div>
         </section>
 
-        {/* 02 · Предлоги: Теория -> 6 упражнений */}
+        {/* 02 · Предлоги: Теория -> 10 упражнений */}
         <section id="bloque-2" className="mx-auto max-w-5xl px-5 py-16 md:px-8">
           <h2 className="mb-7 font-display text-3xl font-bold tracking-tight text-[#241138] md:text-4xl">
             02. В · К · Около · С … до
           </h2>
           <div className="space-y-6">
             <TheoryCard region={region} group={prepTheory} />
-            <DailyRoutineBoard region={region} />
-            <SituationFlipDeck region={region} items={content.prepositionSituations} exerciseNumber={2} />
-            <OpeningHoursGrid region={region} items={content.openingHoursCards} />
-            <NoonMidnightGrid region={region} />
-            <AntesDespuesDayGrid region={region} />
-            <TimeEtiquetteGames region={region} />
-            <MicroDrillCard
-              region={region}
-              exerciseNumber={9}
-              title="Выбери предлог"
-              drills={content.prepositionDrills}
-            />
-            <PrepositionFixCard region={region} items={content.prepositionFixItems} />
+            <CollapsibleExercises count={10}>
+              <DailyRoutineBoard region={region} />
+              <SituationFlipDeck region={region} items={content.prepositionSituations} exerciseNumber={2} />
+              <OpeningHoursGrid region={region} items={content.openingHoursCards} />
+              <NoonMidnightGrid region={region} />
+              <AntesDespuesDayGrid region={region} />
+              <TimeEtiquetteGames region={region} />
+              <MicroDrillCard
+                region={region}
+                exerciseNumber={9}
+                title="Выбери предлог"
+                drills={content.prepositionDrills}
+              />
+              <PrepositionFixCard region={region} items={content.prepositionFixItems} />
+            </CollapsibleExercises>
           </div>
         </section>
 
-        {/* 03 · Через · За · Скоро: Теория -> сильный текст + 2 упражнения */}
+        {/* 03 · Через · За · Скоро: Теория -> 4 упражнения */}
         <section id="bloque-3" className="mx-auto max-w-5xl px-5 py-16 md:px-8">
           <h2 className="mb-7 font-display text-3xl font-bold tracking-tight text-[#241138] md:text-4xl">
             03. Через · За · Скоро
           </h2>
           <div className="space-y-6">
             <TheoryCard region={region} group={relTheory} />
-            <RelativeArticlesDrill region={region} />
-            <RelativeTimeStoryCloze region={region} />
-            <MicroDrillCard
-              region={region}
-              exerciseNumber={3}
-              title="Через, за или скоро?"
-              drills={content.relativeTimeDrills}
-            />
-            <MatchPairsActivity content={content} />
+            <CollapsibleExercises count={4}>
+              <RelativeArticlesDrill region={region} />
+              <RelativeTimeStoryCloze region={region} />
+              <MicroDrillCard
+                region={region}
+                exerciseNumber={3}
+                title="Через, за или скоро?"
+                drills={content.relativeTimeDrills}
+              />
+              <MatchPairsActivity content={content} />
+            </CollapsibleExercises>
           </div>
         </section>
 
@@ -243,9 +250,11 @@ export default function App() {
               group={pluscTheory}
               pluscuamperfectoFormula={content.pluscuamperfectoFormula}
             />
-            <TimelinePairCard region={region} items={content.timelinePairItems} />
-            <StoryClozeActivity region={region} content={content} />
-            <SentenceBuilderActivity region={region} content={content} />
+            <CollapsibleExercises count={3}>
+              <TimelinePairCard region={region} items={content.timelinePairItems} />
+              <StoryClozeActivity region={region} content={content} />
+              <SentenceBuilderActivity region={region} content={content} />
+            </CollapsibleExercises>
           </div>
         </section>
 
@@ -256,12 +265,14 @@ export default function App() {
           </h2>
           <div className="space-y-6">
             <TheoryCard region={region} group={haceTheory} />
-            <MicroDrillCard
-              region={region}
-              exerciseNumber={1}
-              title="Hace, Hacía или Al cabo de?"
-              drills={content.haceDrills}
-            />
+            <CollapsibleExercises count={1}>
+              <MicroDrillCard
+                region={region}
+                exerciseNumber={1}
+                title="Hace, Hacía или Al cabo de?"
+                drills={content.haceDrills}
+              />
+            </CollapsibleExercises>
           </div>
         </section>
 

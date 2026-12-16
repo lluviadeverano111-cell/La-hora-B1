@@ -79,23 +79,6 @@ function getTableRows(region: Region): TableRowSpec[] {
       },
     },
     {
-      label: 'Без ошибки',
-      left: {
-        id: 'tb-ok-de',
-        rowLabel: 'Без ошибки',
-        col: 'de',
-        correctText: 'antes de las ocho',
-        hint: 'С часом нельзя опускать предлог «de» и артикль «las».',
-      },
-      right: {
-        id: 'tb-ok-bare',
-        rowLabel: 'Без ошибки',
-        col: 'bare',
-        correctText: 'media hora antes',
-        hint: 'Нельзя писать «antes media hora» — отрезок идёт впереди.',
-      },
-    },
-    {
       label: 'Пример',
       left: {
         id: 'tb-ex-de',
@@ -126,11 +109,9 @@ export function AntesDespuesTableBuilder({ region }: AntesDespuesTableBuilderPro
       'tb-tr-de',
       'tb-ex-bare',
       'tb-q-de',
-      'tb-ok-bare',
       'tb-f-de',
       'tb-ex-de',
       'tb-tr-bare',
-      'tb-ok-de',
       'tb-q-bare',
     ];
     const map = new Map(allCells.map((c) => [c.id, c.correctText]));

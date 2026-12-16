@@ -27,6 +27,8 @@ function getStoryData(region: Region): {
   bankOrder: string[];
 } {
   const isLatam = region === 'latam';
+  const approxMorning = isLatam ? 'como a las siete y pico' : 'sobre las siete y pico';
+  const rushHour = isLatam ? 'hora pico' : 'hora punta';
 
   const paragraphs: StoryParagraph[] = [
     {
@@ -35,43 +37,44 @@ function getStoryData(region: Region): {
         {
           type: 'text',
           content:
-            'Hoy tengo una presentación muy importante en la oficina y voy con el tiempo justo. Me levanté a las 7:45 y a las 8:00 ya estaba lista: me duché, desayuné y me vestí ',
+            'Ayer tuve una presentación clave en la oficina y viví una mañana contrarreloj. La noche anterior un cliente me llamó ',
         },
         {
           type: 'blank',
           id: 'r1',
           num: 1,
-          correct: 'en quince minutos',
-          tip: 'С 7:45 до 8:00 действие заняло 15 минут («за 15 минут») — это главное значение «en + время».',
+          correct: 'a deshoras',
+          tip: 'Звонить среди ночи в неурочный час → «a deshoras».',
         },
         {
           type: 'text',
           content: isLatam
-            ? '. Ahora son las 8:00 y el taxi pasa por mí a las 8:15, es decir, '
-            : '. Ahora son las 8:00 y el taxi pasa a recogerme a las 8:15, es decir, ',
+            ? ' para pedirme cambios urgentes: me mandó el último mensaje justo '
+            : ' para pedirme cambios urgentes: me envió el último correo justo ',
         },
         {
           type: 'blank',
           id: 'r2',
           num: 2,
-          correct: 'dentro de un cuarto de hora',
-          tip: 'От сейчас (8:00) до 8:15 — «через четверть часа»: «dentro de un cuarto de hora» (с артиклем «un»!).',
+          correct: 'a medianoche',
+          tip: '«В полночь» (00:00) всегда без артикля → «a medianoche».',
         },
         {
           type: 'text',
-          content:
-            '. Por suerte, el trayecto hasta el centro es corto: a esta hora el conductor cruza toda la ciudad ',
+          content: isLatam
+            ? `, cuando todo el barrio dormía. Por la mañana me desperté ${approxMorning}. De siete y cuarto a siete y media fui a toda velocidad y logré bañarme, desayunar y vestirme `
+            : `, cuando todo el barrio dormía. Por la mañana me desperté ${approxMorning}. De siete y cuarto a siete y media fui a toda velocidad y logré ducharme, desayunar y vestirme `,
         },
         {
           type: 'blank',
           id: 'r3',
           num: 3,
-          correct: 'en media hora',
-          tip: 'С 8:15 до 8:45 дорога занимает полчаса («за полчаса») → «en media hora» (без артикля перед «media hora»).',
+          correct: 'en quince minutos',
+          tip: 'С 7:15 до 7:30 все сборы заняли ровно 15 минут («за 15 минут») → «en quince minutos».',
         },
         {
           type: 'text',
-          content: ' (de 8:15 a 8:45).',
+          content: ', ¡todo un récord!, para poder salir de casa antes de las ocho.',
         },
       ],
     },
@@ -80,46 +83,48 @@ function getStoryData(region: Region): {
       segments: [
         {
           type: 'text',
-          content:
-            'La presentación empieza a las 9:15, pero quiero entrar en la sala a las 8:45, ',
+          content: isLatam
+            ? 'Cuando faltaba un cuarto para las ocho pedí un taxi, aunque era plena '
+            : 'A las ocho menos cuarto pedí un taxi, aunque era plena ',
         },
         {
           type: 'blank',
           id: 'r4',
           num: 4,
-          correct: 'media hora antes',
-          tip: '8:45 вместо 9:15 — «на полчаса раньше»: отрезок времени стоит впереди, «antes» в конце без «de».',
+          correct: rushHour,
+          tip: isLatam
+            ? '«Час пик» в Латинской Америке → «hora pico».'
+            : '«Час пик» в Испании → «hora punta».',
         },
         {
           type: 'text',
-          content:
-            ', para probar el proyector con calma. Mi compañera Lucía me acaba de escribir: sale de su casa a las 8:30, ',
+          content: isLatam
+            ? ' y las calles estaban congestionadas. El conductor me llamó enseguida y me dijo: «Tranquila, paso por ti '
+            : ' y las calles estaban atascadas. El conductor me llamó enseguida y me dijo: «Tranquila, paso a recogerte ',
         },
         {
           type: 'blank',
           id: 'r5',
           num: 5,
-          correct: 'dentro de media hora',
-          tip: 'Сейчас 8:00, она выйдет в 8:30 — «через полчаса» от настоящего момента → «dentro de media hora».',
+          correct: 'dentro de un cuarto de hora',
+          tip: 'От 7:45 до ровно 8:00 — «через четверть часа» в прямой речи: «dentro de un cuarto de hora» (с артиклем «un»).',
         },
         {
           type: 'text',
           content: isLatam
-            ? ', y trae las carpetas. Miré por la ventana y el cielo está muy gris; seguro que '
-            : ', y trae las carpetas. He mirado por la ventana y el cielo está muy gris; seguro que ',
+            ? ', a las ocho exactas, y si no hay accidentes cruzamos el centro en una media hora, más o menos». Al final tardó exactamente treinta minutos, desde las ocho hasta las ocho y media: recorrió toda la ciudad '
+            : ', a las ocho clavadas, y si no hay accidentes cruzamos el centro en una media hora, más o menos». Al final tardó exactamente treinta minutos, desde las ocho hasta las ocho y media: recorrió toda la ciudad ',
         },
         {
           type: 'blank',
           id: 'r6',
           num: 6,
-          correct: 'dentro de poco',
-          tip: '«Скоро / вот-вот пойдёт дождь» → «dentro de poco».',
+          correct: 'en media hora',
+          tip: 'Точно 30 минут (с 8:00 до 8:30, «за полчаса») → «en media hora» (без артикля).',
         },
         {
           type: 'text',
-          content: isLatam
-            ? ' va a empezar a llover, así que tomo el paraguas.'
-            : ' va a empezar a llover, así que cojo el paraguas.',
+          content: '.',
         },
       ],
     },
@@ -128,52 +133,130 @@ function getStoryData(region: Region): {
       segments: [
         {
           type: 'text',
-          content:
-            'No quiero repetir el desastre del lunes: la reunión empezó a las 9:00 y yo aparecí a las 9:15, ',
+          content: 'La reunión estaba fijada ',
         },
         {
           type: 'blank',
           id: 'r7',
           num: 7,
-          correct: 'quince minutos después',
-          tip: '9:15 вместо 9:00 — «на 15 минут позже»: отрезок времени впереди + «después» без «de».',
+          correct: 'para las nueve en punto',
+          tip: 'Дедлайн / назначенный срок «к ровно девяти» → «para las nueve en punto».',
         },
         {
           type: 'text',
           content: isLatam
-            ? ', ¡qué pena! Bueno, dejo de mirar el reloj; te llamo '
-            : ', ¡qué vergüenza! Bueno, dejo de mirar el reloj; te llamo ',
+            ? ', así que entré a la sala a las ocho y media, '
+            : ', así que entré en la sala a las ocho y media, ',
         },
         {
           type: 'blank',
           id: 'r8',
           num: 8,
-          correct: 'dentro de un rato',
-          tip: '«Через некоторое время / чуть попозже» → «dentro de un rato».',
+          correct: 'media hora antes',
+          tip: '8:30 вместо 9:00 — «на полчаса раньше»: отрезок времени стоит впереди, «antes» в конце без «de».',
         },
         {
           type: 'text',
-          content: ', cuando ya esté sentada en el taxi.',
+          content: isLatam
+            ? ', para conectar la computadora con calma. Cuando faltaban cinco minutos para las nueve, mi compañera Lucía me mandó un audio diciendo: «¡Acabo de bajar del metro, llego '
+            : ', para conectar el portátil con calma. Cuando faltaban cinco minutos para las nueve, mi compañera Lucía me mandó un audio diciendo: «¡Acabo de salir del metro, llego ',
+        },
+        {
+          type: 'blank',
+          id: 'r9',
+          num: 9,
+          correct: 'dentro de poco',
+          tip: '«Скоро / вот-вот» в прямой речи (от настоящего момента) → «dentro de poco».',
+        },
+        {
+          type: 'text',
+          content: '!». Yo logré empezar ',
+        },
+        {
+          type: 'blank',
+          id: 'r10',
+          num: 10,
+          correct: 'a tiempo',
+          tip: 'Начать без опоздания, вовремя → «a tiempo».',
+        },
+        {
+          type: 'text',
+          content: isLatam
+            ? ', pero ella apareció a las nueve y cuarto —ya eran pasadas las nueve—, exactamente '
+            : ', pero ella apareció a las nueve y cuarto —ya eran las nueve pasadas—, exactamente ',
+        },
+        {
+          type: 'blank',
+          id: 'r11',
+          num: 11,
+          correct: 'quince minutos después',
+          tip: '9:15 вместо 9:00 — «на 15 минут позже»: отрезок времени впереди + «después» без «de».',
+        },
+        {
+          type: 'text',
+          content: '.',
+        },
+      ],
+    },
+    {
+      id: 'p4',
+      segments: [
+        {
+          type: 'text',
+          content: isLatam
+            ? 'La presentación duró una hora y salió genial. Después de las diez respiramos aliviadas y cerramos los últimos detalles. Cuando miramos el reloj ya eran las doce en punto, así que cerramos las computadoras '
+            : 'La presentación duró una hora y salió genial. Después de las diez respiramos aliviadas y cerramos los últimos detalles. Cuando miramos el reloj ya eran las doce en punto, así que cerramos los portátiles ',
+        },
+        {
+          type: 'blank',
+          id: 'r12',
+          num: 12,
+          correct: 'al mediodía',
+          tip: '«В полдень» (12:00): «mediodía» мужского рода → a + el = «al mediodía».',
+        },
+        {
+          type: 'text',
+          content: isLatam
+            ? ' y nos sentamos a almorzar en la terraza '
+            : ' y nos sentamos a comer en la terraza ',
+        },
+        {
+          type: 'blank',
+          id: 'r13',
+          num: 13,
+          correct: 'a eso de las doce y veinte',
+          tip: '«Где-то в районе 12:20» (приблизительное время) → «a eso de las doce y veinte».',
+        },
+        {
+          type: 'text',
+          content: isLatam
+            ? '. Cuando faltaban diez para la una, Lucía se rió y dijo: «Bueno, dentro de un rato volvemos a la oficina, que hoy la mañana fue una locura».'
+            : '. Cuando ya era la una menos diez, Lucía se rió y dijo: «Venga, dentro de un rato volvemos a la oficina, que hoy la mañana fue una locura».',
         },
       ],
     },
   ];
 
   const bankOrder = [
-    'dentro de media hora',
-    'media hora antes',
-    'en quince minutos',
-    'dentro de poco',
-    'quince minutos después',
-    'dentro de un cuarto de hora',
-    'dentro de un rato',
     'en media hora',
+    'quince minutos después',
+    'a deshoras',
+    'dentro de un cuarto de hora',
+    'al mediodía',
+    'para las nueve en punto',
+    'en quince minutos',
+    rushHour,
+    'a tiempo',
+    'a eso de las doce y veinte',
+    'media hora antes',
+    'a medianoche',
+    'dentro de poco',
   ];
 
   return {
     title: 'Расставь фразы в текст · Una mañana contrarreloj',
     subtitle:
-      'Нажми на пропуск (или перетащи фразу из банка) и подбери выражение по часам и смыслу — подсветка появится сразу',
+      'Итоговый рассказ в прошедшем времени по всем трём блокам теории: нажми на пропуск (или перетащи фразу из банка)',
     paragraphs,
     bankOrder,
   };
@@ -431,7 +514,7 @@ export function RelativeTimeStoryCloze({ region }: RelativeTimeStoryClozeProps) 
       {correctCount === blanks.length && (
         <p className="mt-5 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">
           <CheckCircle2 className="h-4 w-4 shrink-0" />
-          Блестяще! Все 8 фраз встали на свои места — теперь ты точно не перепутаешь «en», «dentro de» и «antes / después».
+          Блестяще! Все {blanks.length} фраз встали на свои места — ты уверенно соединяешь циферблат, предлоги времени и относительное время в рассказе о прошлом.
         </p>
       )}
 

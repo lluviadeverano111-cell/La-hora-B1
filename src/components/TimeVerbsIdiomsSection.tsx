@@ -14,6 +14,7 @@ import {
 import { IMAGES, type SituationCardItem } from '../data/lessonData';
 import { playFeedbackTone, speakSpanish, type Region } from '../utils/audio';
 import { SituationFlipDeck } from './SituationFlipDeck';
+import { CollapsibleExercises } from './CollapsibleExercises';
 
 interface RegionSectionProps {
   region: Region;
@@ -1005,8 +1006,9 @@ export function TimeVerbsSection({ region }: RegionSectionProps) {
         </div>
       </div>
 
-      {/* 1. Verb Choice Drill: tardar vs durar vs llevar */}
-      <div className="rounded-2xl border border-[#EADBF0] bg-white p-6 md:p-8">
+      <CollapsibleExercises count={3}>
+        {/* 1. Verb Choice Drill: tardar vs durar vs llevar */}
+        <div className="rounded-2xl border border-[#EADBF0] bg-white p-6 md:p-8">
         <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
           <div>
             <h3 className="font-display text-2xl font-bold text-[#241138]">
@@ -1412,6 +1414,7 @@ export function TimeVerbsSection({ region }: RegionSectionProps) {
           </button>
         </div>
       </div>
+      </CollapsibleExercises>
     </div>
   );
 }
@@ -1547,8 +1550,9 @@ export function TimeIdiomsSection({ region }: RegionSectionProps) {
         </div>
       </div>
 
-      {/* 1. Illustrated Situations for Idioms ("Скажи по-испански") */}
-      <SituationFlipDeck region={region} items={situations} exerciseNumber={1} />
+      <CollapsibleExercises count={3}>
+        {/* 1. Illustrated Situations for Idioms ("Скажи по-испански") */}
+        <SituationFlipDeck region={region} items={situations} exerciseNumber={1} />
 
       {/* 2. Translation Exercise (RU → ES) for Idioms */}
       <div className="rounded-2xl border border-[#EADBF0] bg-white p-6 md:p-8">
@@ -1879,6 +1883,7 @@ export function TimeIdiomsSection({ region }: RegionSectionProps) {
           })}
         </div>
       </div>
+      </CollapsibleExercises>
     </div>
   );
 }

@@ -8,7 +8,6 @@ interface RelativeArticlesDrillProps {
 
 interface ArticleItem {
   id: string;
-  ruCue: string;
   before: string;
   after: string;
   options: [string, string, string];
@@ -23,8 +22,7 @@ function getItems(region: Region): ArticleItem[] {
   return [
     {
       id: 'ra1',
-      ruCue: 'Через четверть часа (проверь артикль)',
-      before: `Salimos de casa ${prep} `,
+      before: `Son las ocho en punto y nuestro taxi pasa a las ocho y cuarto, así que salimos de casa ${prep} `,
       after: ' para llegar sin prisas.',
       options: ['un cuarto de hora', 'cuarto de hora', 'el cuarto de hora'],
       correct: 'un cuarto de hora',
@@ -32,37 +30,37 @@ function getItems(region: Region): ArticleItem[] {
     },
     {
       id: 'ra2',
-      ruCue: 'Через полчаса (точно 30 минут, без «примерно»)',
-      before: isLatam ? 'El bus sale en ' : 'El tren sale dentro de ',
-      after: ' en punto.',
+      before: isLatam
+        ? 'En la pantalla dice que el bus sale a las siete en punto y son las seis y media exactas: sale en '
+        : 'En la pantalla pone que el tren sale a las siete en punto y son las seis y media exactas: sale dentro de ',
+      after: ', sin un minuto de retraso.',
       options: ['media hora', 'una media hora', 'la media hora'],
       correct: 'media hora',
-      tip: 'Просто «полчаса» (без оттенка «примерно») — всегда без артикля: «media hora».',
+      tip: 'Точно полчаса (6:30 → 7:00, без оттенка «примерно») — всегда без артикля: «media hora».',
     },
     {
       id: 'ra3',
-      ruCue: 'Через час (проверь артикль)',
-      before: `La película empieza ${prep} `,
+      before: `Ahora son las ocho y la función empieza a las nueve, así que todavía nos queda tiempo: abren las puertas ${prep} `,
       after: '.',
       options: ['hora', 'una hora', 'un hora'],
       correct: 'una hora',
-      tip: '«Hora» женского рода и требует артикля: «una hora».',
+      tip: '«Hora» женского рода и требует неопределённого артикля: «una hora».',
     },
     {
       id: 'ra4',
-      ruCue: 'Примерно через полчаса (точно не знаю, когда)',
-      before: `No sé exactamente cuándo termino, pero te llamo ${prep} `,
-      after: '.',
+      before: isLatam
+        ? `No sé exactamente cuándo termina la reunión, pero calculo que puedo llamarte más o menos ${prep} `
+        : `No sé exactamente cuándo acaba la reunión, pero calculo que puedo llamarte más o menos ${prep} `,
+      after: ', si no se alarga demasiado.',
       options: ['una media hora', 'media hora', 'un media hora'],
       correct: 'una media hora',
-      tip: 'Чтобы передать оттенок «примерно полчаса», добавляем артикль: «una media hora».',
+      tip: 'Контекст приблизительности («no sé exactamente», «más o menos») → нужен артикль «una»: «una media hora».',
     },
     {
       id: 'ra5',
-      ruCue: 'Через 15 минут',
       before: isLatam
-        ? 'Apúrate, el restaurante cierra en '
-        : 'Date prisa, el restaurante cierra dentro de ',
+        ? 'Apúrate, falta un cuarto para las once y el restaurante cierra a las once: cierran la cocina en '
+        : 'Date prisa, son las once menos cuarto y el restaurante cierra a las once: cierran la cocina dentro de ',
       after: '.',
       options: ['quince minutos', 'un quince minutos', 'cuarto de hora'],
       correct: 'quince minutos',
@@ -70,7 +68,6 @@ function getItems(region: Region): ArticleItem[] {
     },
     {
       id: 'ra6',
-      ruCue: 'За полчаса (ровно 30 минут, ни минутой больше)',
       before: 'Si vas en metro, llegas al aeropuerto en ',
       after: ', ni un minuto más.',
       options: ['media hora', 'una media hora', 'cuarto de hora'],
@@ -126,39 +123,35 @@ export function RelativeArticlesDrill({ region }: RelativeArticlesDrillProps) {
 
           return (
             <div key={item.id} className="py-4 first:pt-0 last:pb-0">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <p className="text-xs font-semibold text-[#7D6499]">
-                  <span className="mr-1.5 font-mono-num font-bold text-[#886EA3]">{idx + 1}.</span>
-                  {item.ruCue}
+              <div className="flex items-start justify-between gap-3">
+                <p className="text-base font-medium leading-relaxed text-[#241138]">
+                  <span className="mr-2 font-mono-num text-xs font-bold text-[#886EA3]">{idx + 1}.</span>
+                  {item.before}
+                  <span
+                    className={`mx-0.5 inline-block rounded-lg border px-2 py-0.5 text-sm font-bold ${
+                      !picked
+                        ? 'border-dashed border-[#C084FC] bg-[#FAF5FF] text-[#886EA3]'
+                        : isCorrect
+                          ? 'border-emerald-600 bg-emerald-50 text-emerald-800'
+                          : 'border-rose-500 bg-rose-50 text-rose-800'
+                    }`}
+                  >
+                    {picked ?? '…'}
+                  </span>
+                  {item.after}
                 </p>
                 {picked && (
                   <button
                     type="button"
                     onClick={() => speakSpanish(fullSentence, { rate: 0.92, region })}
                     aria-label={`Прослушать: ${fullSentence}`}
-                    className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-[#6D28D9] hover:text-[#4C1D95]"
+                    className="mt-0.5 inline-flex shrink-0 cursor-pointer items-center gap-1 text-xs font-semibold text-[#6D28D9] hover:text-[#4C1D95]"
                   >
                     <Volume2 className="h-3.5 w-3.5" />
                     Слушать
                   </button>
                 )}
               </div>
-
-              <p className="mt-1.5 text-base font-medium text-[#241138]">
-                {item.before}
-                <span
-                  className={`mx-0.5 inline-block rounded-lg border px-2 py-0.5 text-sm font-bold ${
-                    !picked
-                      ? 'border-dashed border-[#C084FC] bg-[#FAF5FF] text-[#886EA3]'
-                      : isCorrect
-                        ? 'border-emerald-600 bg-emerald-50 text-emerald-800'
-                        : 'border-rose-500 bg-rose-50 text-rose-800'
-                  }`}
-                >
-                  {picked ?? '…'}
-                </span>
-                {item.after}
-              </p>
 
               <div className="mt-3 flex flex-wrap gap-2">
                 {item.options.map((opt) => {

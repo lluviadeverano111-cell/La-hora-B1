@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Check, CheckCircle2, Eye, RotateCcw, Volume2, X, XCircle } from 'lucide-react';
 import { playFeedbackTone, speakSpanish, type Region } from '../utils/audio';
 import { AntesDespuesTableBuilder } from './AntesDespuesTableBuilder';
+import { CollapsibleExercises } from './CollapsibleExercises';
 
 interface AntesDespuesFocusSectionProps {
   region: Region;
@@ -44,9 +45,9 @@ function getStoryClozeSegments(region: Region): TextClozeSegment[] {
     {
       type: 'blank',
       id: 'ad-cl1',
-      options: ['antes de las siete', 'antes las siete', 'las siete antes'],
-      correct: 'antes de las siete',
-      tip: 'Точка на часах («до семи») → всегда «antes de + la / las».',
+      options: ['antes de las ocho', 'antes las ocho', 'las ocho antes'],
+      correct: 'antes de las ocho',
+      tip: 'Точка на часах («до восьми») → всегда «antes de + la / las».',
     },
     {
       type: 'text',
@@ -528,8 +529,9 @@ export function AntesDespuesFocusSection({ region }: AntesDespuesFocusSectionPro
         </div>
       </div>
 
-      {/* 1b. Interactive Fill-in-the-Table Exercise */}
-      <AntesDespuesTableBuilder region={region} />
+      <CollapsibleExercises count={4}>
+        {/* 1b. Interactive Fill-in-the-Table Exercise */}
+        <AntesDespuesTableBuilder region={region} />
 
       {/* 2. Interactive Story Cloze Exercise: Fill in the text */}
       <div className="rounded-2xl border border-[#EADBF0] bg-white p-6 md:p-8">
@@ -879,6 +881,7 @@ export function AntesDespuesFocusSection({ region }: AntesDespuesFocusSectionPro
           </button>
         </div>
       </div>
+      </CollapsibleExercises>
     </div>
   );
 }
