@@ -376,12 +376,16 @@ function getVerbSituations(region: Region): SituationCardItem[] {
       id: 'v-sit4',
       image: IMAGES.sitCafe,
       imageAlt: 'Друзья весело общаются за столиком в солнечном кафе',
-      timeBadge: '6 meses · Presente',
+      timeBadge: '6 meses · Pasado',
       contextLabel: 'Встреча с подругой · llevar + sin',
       situationRu: 'Вы с подругой уже полгода не виделись и наконец встретились за кофе.',
-      grammarTag: 'llevar + время + sin + inf.',
-      answerEs: 'Llevamos seis meses sin vernos.',
-      altAnswerEs: 'Llevamos medio año sin vernos.',
+      grammarTag: 'llevar (pasado: llevábamos) + время + sin + inf.',
+      answerEs: isLatam
+        ? 'Mi amiga y yo llevábamos seis meses sin vernos y por fin nos encontramos para tomar un café.'
+        : 'Mi amiga y yo llevábamos seis meses sin vernos y por fin hemos quedado para tomar un café.',
+      altAnswerEs: isLatam
+        ? 'Llevábamos medio año sin vernos y por fin nos vimos para tomar un café.'
+        : 'Llevábamos medio año sin vernos y por fin nos hemos visto para tomar un café.',
     },
     {
       id: 'v-sit5',
